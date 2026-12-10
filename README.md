@@ -10,8 +10,8 @@ patched by `bootstrap.sh`:
 
 | | |
 |---|---|
-| [DisplacedVertexTutorial-FCCee](https://github.com/sarahlouisewilliams/DisplacedVertexTutorial-FCCee) | generator, full-sim and reco drivers (S. Williams) |
-| [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) | `HelixPairVertexFinder` (M. Ali) |
+| [DisplacedVertexTutorial-FCCee](https://github.com/sarahlouisewilliams/DisplacedVertexTutorial-FCCee) | generator, full-sim and reco drivers (Sarah Williams) |
+| [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) | `HelixPairVertexFinder` (Mahmoud Althakeel) |
 | [CLDConfig](https://github.com/key4hep/CLDConfig) | CLD reconstruction, incl. conformal tracking |
 | [k4Reco](https://github.com/key4hep/k4Reco) | native reco components |
 
