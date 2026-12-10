@@ -1,0 +1,15 @@
+diff --git a/CLDConfig/Tracking/ConformalTracking.py b/CLDConfig/Tracking/ConformalTracking.py
+index c5cc7f5..003d2d8 100644
+--- a/CLDConfig/Tracking/ConformalTracking.py
++++ b/CLDConfig/Tracking/ConformalTracking.py
+@@ -104,8 +104,8 @@ steps = {
+         "Displaced": {
+             "collections": ["VXDTrackerHits", "VXDEndcapTrackerHits", "ITrackerHits", "OTrackerHits", "ITrackerEndcapHits", "OTrackerEndcapHits"],
+             "params": {
+-                "MaxCellAngle": 0.1,
+-                "MaxCellAngleRZ": 0.1,
++                "MaxCellAngle": 0.5,
++                "MaxCellAngleRZ": 0.5,
+                 "Chi2Cut": 1000,
+                 "MinClustersOnTrack": 5,
+                 "MaxDistance": 0.015,

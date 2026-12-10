@@ -1,0 +1,24 @@
+# upstream working trees
+external/
+
+# pipeline outputs -- never commit these
+samples/
+sim/
+digi/
+reco/
+vtx/
+logs/
+archive-*/
+ctf/
+*.root
+*.hepmc3
+*.log
+
+# build products
+generate_dv_sample
+build/
+install/
+
+__pycache__/
+*.pyc
+.DS_Store

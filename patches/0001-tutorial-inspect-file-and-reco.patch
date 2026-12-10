@@ -1,0 +1,22 @@
+diff --git a/inspect_file.sh b/inspect_file.sh
+index 28ad469..f281454 100755
+--- a/inspect_file.sh
++++ b/inspect_file.sh
+@@ -1,4 +1,4 @@
+ #!/usr/bin/env bash
+ F=${1:?Usage: ./inspect_file.sh FILE.edm4hep.root}
+ [[ -f "$F" ]] || { echo "ERROR: file not found: $F"; exit 1; }
+-podio-dump -l "$F"
++podio-dump "$F"
+diff --git a/run_reco.sh b/run_reco.sh
+index fbf911d..459b067 100755
+--- a/run_reco.sh
++++ b/run_reco.sh
+@@ -20,6 +20,7 @@ k4run CLDConfig/CLDConfig/CLDReconstruction.py \
+   --compactFile "$DETECTOR" \
+   --trackingOnly \
+   --conformalTracking \
++  --native \
+   -n "$N"
+ 
+ OUT="${BASE}_REC.edm4hep.root"

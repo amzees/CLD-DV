@@ -1,0 +1,5 @@
+# Upstream commits these patches were cut against. bootstrap.sh checks these out.
+TUT_SHA=a6350dd347521351ea8d6b14b52e25f65d5a3932
+CLDCONFIG_SHA=8879e4e46016440fb9f8df055783d7be16012446
+K4RECO_SHA=e39cb2e3c1ae9bd9b8be9d50b108379250d2e9d5
+DV_SHA=695a2b82985adc4e65f8a74325722d8e8e8b774d

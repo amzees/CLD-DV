@@ -1,0 +1,39 @@
+diff --git a/components/ArcPairVertexFinder.cpp b/components/ArcPairVertexFinder.cpp
+index 0da3495..e95d24f 100644
+--- a/components/ArcPairVertexFinder.cpp
++++ b/components/ArcPairVertexFinder.cpp
+@@ -219,7 +219,7 @@ private:
+ 
+   // --- momentum for the scattering model ---
+   // ===== track input =====================================================================
+-  Gaudi::Property<int> m_momentumStateLocation{this, "MomentumStateLocation", edm4hep::TrackState::AtFirstHit,
++  Gaudi::Property<int> m_momentumStateLocation{this, "MomentumStateLocation", static_cast<int>(edm4hep::TrackState::AtFirstHit),
+                                                "Track state whose omega gives the momentum"};
+   Gaudi::Property<unsigned> m_minimumHits{this, "MinHits", 3, "Minimum hits per track"};
+   Gaudi::Property<bool> m_planarHitsOnly{this, "PlanarHitsOnly", true,
+diff --git a/components/GraphDisplacedVertexFinder.cpp b/components/GraphDisplacedVertexFinder.cpp
+index 5338f46..a26ab87 100644
+--- a/components/GraphDisplacedVertexFinder.cpp
++++ b/components/GraphDisplacedVertexFinder.cpp
+@@ -284,7 +284,7 @@ private:
+   }
+ 
+   // ===== track input =====================================================================
+-  Gaudi::Property<int> m_trackStateLocation{this, "TrackStateLocation", edm4hep::TrackState::AtIP,
++  Gaudi::Property<int> m_trackStateLocation{this, "TrackStateLocation", static_cast<int>(edm4hep::TrackState::AtIP),
+                                             "TrackState to read (1 = AtIP, 3 = AtLastHit)"};
+   Gaudi::Property<bool> m_muonSystemConvention{
+       this, "MuonSystemTrackConvention", false,
+diff --git a/components/HelixPairVertexFinder.cpp b/components/HelixPairVertexFinder.cpp
+index 6844dbb..3dfb4d7 100644
+--- a/components/HelixPairVertexFinder.cpp
++++ b/components/HelixPairVertexFinder.cpp
+@@ -276,7 +276,7 @@ private:
+   k4vertexing::VertexRegion m_vertexRegion;
+ 
+   // ===== track input ===========================================================
+-  Gaudi::Property<int> m_stateLocation{this, "StateLocation", edm4hep::TrackState::AtFirstHit,
++  Gaudi::Property<int> m_stateLocation{this, "StateLocation", static_cast<int>(edm4hep::TrackState::AtFirstHit),
+                                        "Track state that describes each track (1 AtIP, 2 AtFirstHit, 3 AtLastHit)"};
+   Gaudi::Property<std::string> m_stateReference{
+       this, "StateReference", "referencePoint",
