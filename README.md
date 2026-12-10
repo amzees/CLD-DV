@@ -1,18 +1,18 @@
 # FCC-ee displaced-vertex pipeline (CLD)
 
-Generation, full simulation, conformal tracking and two-track vertex finding for
-displaced `X -> mu+ mu-` decays in CLD, scanned over decay radius, with efficiency,
+Generation, full simulation, conformal tracking and vertex finding for
+displaced particle gun dimuon decays in CLD, scanned over decay radius, with efficiency,
 bias and resolution plots.
 
-This repository holds **only the scan driver and the analysis**. The detector
-configuration, the generator and the vertex finder are upstream projects, cloned and
+This repository holds **only the radius scan driver and the analysis scripts**. The detector
+geometry, the generator and the vertex finder are external repos, cloned and
 patched by `bootstrap.sh`:
 
 | | |
 |---|---|
-| [DisplacedVertexTutorial-FCCee](https://github.com/sarahlouisewilliams/DisplacedVertexTutorial-FCCee) | generator, full-sim and reco drivers (Sarah Williams) |
+| [DisplacedVertexTutorial-FCCee](https://github.com/sarahlouisewilliams/DisplacedVertexTutorial-FCCee) | generator, full-sim, and reco drivers (Sarah Williams) |
 | [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) | `HelixPairVertexFinder` (Mahmoud Althakeel) |
-| [CLDConfig](https://github.com/key4hep/CLDConfig) | CLD reconstruction, incl. conformal tracking |
+| [CLDConfig](https://github.com/key4hep/CLDConfig) | CLD reconstruction, including Conformal Tracking |
 | [k4Reco](https://github.com/key4hep/k4Reco) | native reco components |
 
 ---
@@ -25,8 +25,8 @@ On lxplus, with `/cvmfs` available:
 git clone <this repo> CLD-DV
 cd CLD-DV
 ./bootstrap.sh          # clone the four repos at pinned commits, apply patches, verify
-source env.sh           # pinned Key4hep stack + DETECTOR + $TUT, $DV
-./build.sh              # build the vertexer and the generator
+source env.sh           # source pinned Key4hep stack (stable 2026-04-08) + DETECTOR + $TUT, $DV
+./build.sh              # build the event generator and vertexer
 ```
 
 `bootstrap.sh` refuses to continue if a patch does not apply or an edit did not land,
@@ -41,10 +41,13 @@ export DV=~/llp-dv/DisplacedVertexing
 source env.sh
 ```
 
-### What the patches do
+### Patches
 
 Three patches in `patches/`, applied to three different repositories. All three are
 required; the pipeline produces wrong results or no results without them.
+
+**`0001` — tutorial, `inspect_file.sh`** drops `podio-dump -l`, which is not valid in
+current podio and prints a bare usage line.
 
 **`0002` — CLDConfig, `MaxCellAngle` and `MaxCellAngleRZ` 0.1 -> 0.5 in the
 `"Displaced"` step.** With CLD's defaults a decay at r = 100 mm yields *zero*
@@ -53,14 +56,8 @@ circle through the origin becomes a straight line; a displaced track's circle do
 pass through the origin, so it maps to a circle, and the near-collinearity requirement
 rejects it. With no vertex-detector hits the first four tracking steps build nothing
 and `Tracker` only extends tracks that do not exist, leaving `Displaced` as the only
-step that can create these tracks. The same wall and the same fix are documented in
-G. Sadowski's CLD HNL study (March 2025).
-
-Two caveats that travel with this number: the fake rate stays at 10-20%, which is
-near-free for a two-muon gun but bites in real physics events; and efficiency still
-falls with displacement, with a ceiling around 600 mm. This is compensation, not a
-cure. **Every efficiency quoted from this repository is for this configuration, not
-for CLD's default.**
+step that can create these tracks. This fix is documented in G. Sadowski's CLD HNL study 
+(March 2025).
 
 **`0003` — DisplacedVertexing, wrap three `edm4hep::TrackState` constants in
 `static_cast<int>`.** All three components set a Gaudi property default from a named
@@ -73,9 +70,6 @@ Defaults are unchanged (2, 2, 1). All three files must be patched -- they link i
 one module, so fixing only `HelixPairVertexFinder.cpp` moves the error to `AtIP` in
 the graph finder. Whether you hit this at all depends on EDM4hep version and
 optimisation level, which is why it is not caught upstream.
-
-**`0001` — tutorial, `inspect_file.sh`** drops `podio-dump -l`, which is not valid in
-current podio and prints a bare usage line.
 
 ### Upstream drift
 
