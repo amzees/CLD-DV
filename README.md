@@ -2,10 +2,10 @@
 
 Generation, full simulation, conformal tracking and vertex finding for
 displaced particle gun dimuon decays in CLD, scanned over decay radius, with efficiency,
-bias and resolution plots.
+bias and resolution plotting scripts.
 
 This repository holds **only the radius scan driver and the analysis scripts**. The detector
-geometry, the generator and the vertex finder are external repos, cloned and
+geometry, the generator and the vertex finder are external dependencies, cloned and
 patched by `bootstrap.sh`:
 
 | | |
@@ -19,18 +19,17 @@ patched by `bootstrap.sh`:
 
 ## Install
 
-On lxplus, with `/cvmfs` available:
+On lxplus,
 
 ```bash
-git clone <this repo> CLD-DV
+git clone https://github.com/amzees/CLD-DV.git
 cd CLD-DV
 ./bootstrap.sh          # clone the four repos at pinned commits, apply patches, verify
-source env.sh           # source pinned Key4hep stack (stable 2026-04-08) + DETECTOR + $TUT, $DV
+source env.sh           # source pinned Key4hep stack (stable 2026-04-08), CLD_o2_v07 geometry, and the path structure for this prokect
 ./build.sh              # build the event generator and vertexer
 ```
 
-`bootstrap.sh` refuses to continue if a patch does not apply or an edit did not land,
-so a silent half-install is not possible.
+`bootstrap.sh` will refuse to continue if a patch does not apply or an edit did not land.
 
 If you already have the upstream clones elsewhere, point at them instead of
 re-cloning:
@@ -46,64 +45,64 @@ source env.sh
 Three patches in `patches/`, applied to three different repositories. All three are
 required; the pipeline produces wrong results or no results without them.
 
-**`0001` — tutorial, `inspect_file.sh`** drops `podio-dump -l`, which is not valid in
-current podio and prints a bare usage line.
+**`0001` — tutorial, `inspect_file.sh`** drops the flag `podio-dump -l`, which is not valid in
+current podio.
 
 **`0002` — CLDConfig, `MaxCellAngle` and `MaxCellAngleRZ` 0.1 -> 0.5 in the
-`"Displaced"` step.** With CLD's defaults a decay at r = 100 mm yields *zero*
-reconstructed tracks. Conformal tracking maps `(x,y) -> (x/r^2, y/r^2)`, under which a
-circle through the origin becomes a straight line; a displaced track's circle does not
-pass through the origin, so it maps to a circle, and the near-collinearity requirement
-rejects it. With no vertex-detector hits the first four tracking steps build nothing
-and `Tracker` only extends tracks that do not exist, leaving `Displaced` as the only
-step that can create these tracks. This fix is documented in G. Sadowski's CLD HNL study 
-(March 2025).
+`"Displaced"` step.** Conformal Tracking maps circles passing through the origin to 
+straight lines, but displaced tracks become circles in conformal space. These two 
+parameters set how much a track is allowed to bend in conformal space. This fix is 
+documented in [G. Sadowski's CLD HNL study](https://indico.in2p3.fr/event/36609/contributions/158059/attachments/93821/143818/HNL_GSadowski.pdf) 
+(March 2025). No tracks are reconstructed without this.
 
 **`0003` — DisplacedVertexing, wrap three `edm4hep::TrackState` constants in
-`static_cast<int>`.** All three components set a Gaudi property default from a named
-constant that is declared with a value but never defined out of line.
-`Gaudi::Property`'s constructor takes its default *by reference*, and binding a
-reference needs an address, so the link fails with
-`undefined symbol: _ZN7edm4hep10TrackState10AtFirstHitE`. The cast forces
-lvalue-to-rvalue conversion, so the constant is read as a compile-time value.
-Defaults are unchanged (2, 2, 1). All three files must be patched -- they link into
-one module, so fixing only `HelixPairVertexFinder.cpp` moves the error to `AtIP` in
-the graph finder. Whether you hit this at all depends on EDM4hep version and
-optimisation level, which is why it is not caught upstream.
+`static_cast<int>`.** Without it the module does not link, failing with
+`undefined symbol: _ZN7edm4hep10TrackState10AtFirstHitE`. The property defaults are
+unchanged; all three components must be patched, not just `HelixPairVertexFinder.cpp`..
 
-### Upstream drift
+#### Note:
 
-`patches/PINNED_SHAS` records the exact commits the patches were cut against, and
-`bootstrap.sh` checks those out. If you deliberately move to newer upstream, re-cut
-the patches with `make_patches.sh` or apply with `git apply --3way` to get conflict
-markers rather than a refusal. Do not paste the edits in by hand: patch `0002`
-targets a block that is easy to match too broadly, and a near-miss is silent.
+`patches/PINNED_SHAS` records the exact commits for the upstream repos that these 
+patches were designed for, and `bootstrap.sh` checks those out. If you do want to 
+use the newest versions of the upstream repos, the code might shift enough for the 
+patches to not work. Clone the repos and edit the files by hand for the tutorial, 
+CLDConfig, and DisplacedVertexing fixes, then
+
+```bash
+export TUT=~/llp-dv/DisplacedVertexTutorial-FCCee
+export DV=~/llp-dv/DisplacedVertexing
+./make_patches.sh
+git commit -am "Re-cut patches against newer upstream"
+```
+
+You can also use  `git apply --3way` to get conflict markers. Do not paste in the 
+edits by hand.
 
 ---
 
 ## Run
 
-Edit `config.sh` -- radii, events per point, momentum, and the vertexer's state
-location and field. Nothing else needs changing.
+Edit `config.sh` to configure radii, events per point, momentum, and the vertexer's state
+location and field.
 
 ```bash
 source env.sh
 ./scripts/run_scan.sh                                    # gen + sim + reco, per radius
 ./scripts/run_vertexer.sh                                # HelixPairVertexFinder
-python3 analysis/scan_report.py                          # -> both CSVs
-python3 analysis/plot_scan.py vtx/scan_report.csv --name dv_scan_eff
-python3 analysis/plot_response_resolution.py vtx/vertex_distances.csv --name dv_scan
+python3 analysis/scan_report.py                          # writes both CSVs
+python3 analysis/plot_scan.py vtx/scan_report.csv --name dv_scan_eff  # writes efficiency plots
+python3 analysis/plot_response_resolution.py vtx/vertex_distances.csv --name dv_scan  # writes 
 ```
 
 | step | reads | writes |
 |---|---|---|
-| `run_scan.sh` | — | `samples/ sim/ reco/ logs/`, one `rN_pM` tag per radius |
+| `run_scan.sh` | — | `samples/ sim/ reco/ logs/`, with tag `rN_pM` for radius `N` and muon momentum `M` |
 | `run_vertexer.sh` | `reco/*_REC.edm4hep.root` | `vtx/*_VTX.edm4hep.root`, `logs/*_vtx.log` |
 | `scan_report.py` | `vtx/*_VTX`, plus `reco/` and `sim/` by tag | `vtx/scan_report.csv`, `vtx/vertex_distances.csv` |
-| `plot_scan.py` | `scan_report.csv` | hits / tracks / efficiency, 3 panels |
+| `plot_scan.py` | `scan_report.csv` | hits / track efficiency / vertex efficiency plots |
 | `plot_response_resolution.py` | `vertex_distances.csv` | Delta-r histograms, bias and resolution |
 
-All outputs land in `$TUT`, not in this repository.
+All outputs land in the DisplacedVertexTutorial-DCCee directory (`$TUT`), not in this repository.
 
 `scan_report.py` is the only CSV producer, writing both files in one pass, which is
 why `n_vertex` in the summary equals the row count per radius in the long file. It
@@ -111,13 +110,11 @@ needs `reco/` and `sim/` present, not just `vtx/`: a missing REC file leaves the
 and track columns blank and silently falls back to `n_gen = n_vtx_events`. Re-running
 it is cheap -- it only reads existing ROOT files.
 
-`run_scan.sh` uses `set -euo pipefail`, so one failed point aborts the rest; that is
-deliberate, since an aborted scan saves hours of Geant4. `run_vertexer.sh` does not,
-since there one failure should not cost the other radii.
+`run_scan.sh` uses `set -euo pipefail`, so it aborts if one radius point fails.
+`run_vertexer.sh` does not.
 
-A full scan is hours. Launch it under `tmux` or `screen`, and check progress by
-files rather than by `ps` -- lxplus is a node pool, so `ps` only sees the node you
-logged into while AFS home is shared:
+A full scan will probably take several hours. Launch it under `tmux` or `screen`, 
+and check progress by files:
 
 ```bash
 ls -1 reco/*_REC.edm4hep.root | wc -l
@@ -127,10 +124,7 @@ ls -1 reco/*_REC.edm4hep.root | wc -l
 
 ## Smoke test
 
-Before a scan, run one radius at 10 events and check the pair mass. This exercises
-generator, Geant4 transport, track fit and the momenta reconstructed at the vertex in
-a single number, which is a better first check than vertex position -- position can
-come out right by a well-placed accident, mass cannot.
+Before a scan, run one radius at 10 events and check the dimuon invariant mass.
 
 ```bash
 source env.sh
@@ -145,50 +139,45 @@ python3 "$LLP_ROOT/analysis/check_tracks.py" reco/r100_p10_REC.edm4hep.root
 
 Expected, for two 10 GeV muons with a 1 rad opening:
 
-| quantity | expect | if wrong |
-|---|---|---|
-| `r = sqrt(x^2+y^2)` | ~100 mm | wrong `--stateLocation` or `--field` |
-| pair mass, `parameters[10]` | ~9.6 GeV | kinematics broken upstream |
-| `parameters[8]` | -1 | not an opposite-charge pair |
-| `chi2` | >= 0, `ndf` = 1 | -1 means the states carried no covariance |
-
-`m^2 = 2 p^2 (1 - cos theta) = 2 x 100 x (1 - 0.5403) = 91.9 GeV^2`, so m = 9.59 GeV,
-which by construction is the mass of the generator's invisible parent.
+| quantity | expect |
+|---|---|
+| `r = sqrt(x^2+y^2)` | ~100 mm |
+| pair mass, `parameters[10]` | ~9.6 GeV |
+| `parameters[8]` | -1 |
+| `chi2` | >= 0, `ndf` = 1 |
 
 ---
 
-## If it breaks
+## Debugging stuff
 
 | symptom | cause |
 |---|---|
 | `undefined symbol: _ZN7edm4hep10TrackState...` | patch `0003` not applied, or only to one of the three components |
 | `podio-dump` prints only its usage line | patch `0001` not applied |
-| `source env.sh` prints a blank `DETECTOR` | **stop.** A wrong geometry corrupts surface lookup with no error at all |
-| `k4run` cannot find `HelixPairVertexFinder` | `./build.sh` not run, or built against a different stack than you are running |
+| `source env.sh` prints a blank `DETECTOR` | The detector geometry is wrong |
+| `k4run` cannot find `HelixPairVertexFinder` | `./build.sh` not run, or built against a different stack |
 | `run_reco.sh`: `CLDReconstruction.py` not found | `CLDConfig` not cloned *inside* the tutorial directory |
-| **`SiTracks_Refitted` has 0 entries** | patch `0002` not applied. Do not touch the vertexer cuts -- it cannot invent tracks |
+| **`SiTracks_Refitted` has 0 entries** | patch `0002` not applied |
 | `Helix built for 0 of N tracks` (at DEBUG) | no track state at `StateLocation` |
 | vertices found but far from truth | `--stateLocation 1` instead of 2, or wrong `--field` |
-| no vertices despite 2 tracks/event | `MaxPairDCA = 5 mm` too tight; raise it, then check `parameters[8]` |
+| no vertices despite 2 tracks/event | `MaxPairDCA = 5 mm` too tight, so raise it, then check `parameters[8]` |
 
 ---
 
-## Layout
+## Repo layout
 
 ```
-bootstrap.sh      clone at pinned SHAs, apply patches, verify
+bootstrap.sh      clone pinned repos, apply patches, verify
 build.sh          build vertexer + generator
-make_patches.sh   re-cut the patches from a working tree (maintainer)
-env.sh            pinned stack, DETECTOR, $TUT, $DV
+make_patches.sh   re-cut the patches from a working tree (for maintenance)
+env.sh            pinned stack, detector geometry, environment variables
 config.sh         radii, events, momentum, vertexer settings
-patches/          three patches + PINNED_SHAS
+patches/          three patches
 scripts/          run_scan.sh, run_vertexer.sh
-analysis/         scan_report.py, plot_scan.py, plot_response_resolution.py, ...
-results/          committed summary CSVs -- regenerate every figure without rerunning
-external/         gitignored: the upstream clones
+analysis/         scan_report.py, plot_scan.py, plot_response_resolution.py, and some other tests
+results/          committed summary CSVs to regenerate every figure without rerunning
+Aman Singh Part III Project Project Report  pretty self explanatory, walks through entire pipeline, methodology, results, and extensions
 ```
 
-`run_scan.sh` here is a thin driver over the tutorial's **unmodified** `run_point.sh`,
-which handles the reproducible per-radius seed (`12345 + round(1000*R)`) and the
-`rN_pM` tagging. The dependency chain is
-`run_scan.sh -> run_point.sh -> generate_dv_sample, run_fullsim.sh, run_reco.sh`.
+I will keep committing stuff to this repo as the pipeline extends. Right now, 
+I'm working on setting up the Combinatorial Track Finder tracking algorithm in [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) to replace Conformal Tracking.
