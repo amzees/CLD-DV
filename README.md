@@ -180,4 +180,5 @@ Aman Singh Part III Project Project Report  pretty self explanatory, walks throu
 ```
 
 I will keep committing stuff to this repo as the pipeline extends. Right now, 
-I'm working on setting up the Combinatorial Track Finder tracking algorithm in [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) to replace Conformal Tracking.
+I'm working on setting up the Combinatorial Track Finder tracking algorithm in [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) to replace Conformal Tracking, and will be 
+extending the functionality to be able to vary the opening angle, `z_DV`, and muon momenta.
