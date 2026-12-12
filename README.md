@@ -5,7 +5,7 @@ displaced particle gun dimuon decays in CLD, scanned over decay radius, with eff
 bias and resolution plotting scripts.
 
 This repository holds **only the radius scan driver and the analysis scripts**. The detector
-geometry, the generator and the vertex finder are external dependencies, cloned and
+geometry, generator, and vertex finder are external dependencies, cloned and
 patched by `bootstrap.sh`:
 
 | | |
