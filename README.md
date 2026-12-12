@@ -167,15 +167,15 @@ Expected, for two 10 GeV muons with a 1 rad opening:
 ## Repo layout
 
 ```
-bootstrap.sh      clone pinned repos, apply patches, verify
-build.sh          build vertexer + generator
-make_patches.sh   re-cut the patches from a working tree (for maintenance)
-env.sh            pinned stack, detector geometry, environment variables
-config.sh         radii, events, momentum, vertexer settings
-patches/          three patches
-scripts/          run_scan.sh, run_vertexer.sh
-analysis/         scan_report.py, plot_scan.py, plot_response_resolution.py, and some other tests
-results/          committed summary CSVs to regenerate every figure without rerunning
+bootstrap.sh                                clone pinned repos, apply patches, verify
+build.sh                                    build vertexer + generator
+make_patches.sh                             re-cut the patches from a working tree (for maintenance)
+env.sh                                      pinned stack, detector geometry, environment variables
+config.sh                                   radii, events, momentum, vertexer settings
+patches/                                    three patches
+scripts/                                    run_scan.sh, run_vertexer.sh
+analysis/                                   scan_report.py, plot_scan.py, plot_response_resolution.py, and some other tests
+results/                                    committed summary CSVs to regenerate every figure without rerunning
 Aman Singh Part III Project Project Report  pretty self explanatory, walks through entire pipeline, methodology, results, and extensions
 ```
 
