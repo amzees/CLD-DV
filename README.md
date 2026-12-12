@@ -124,7 +124,7 @@ ls -1 reco/*_REC.edm4hep.root | wc -l
 
 ## Smoke test
 
-Before a scan, run one radius at 10 events and check the dimuon invariant mass.
+Before a scan, run one radius at 10 events and check tracks.
 
 ```bash
 source env.sh
@@ -136,15 +136,6 @@ k4run "$DV/options/runHelixPairVertexing.py" \
   --inputTracks SiTracks_Refitted --stateLocation 2 --field 2.0
 python3 "$LLP_ROOT/analysis/check_tracks.py" reco/r100_p10_REC.edm4hep.root
 ```
-
-Expected, for two 10 GeV muons with a 1 rad opening:
-
-| quantity | expect |
-|---|---|
-| `r = sqrt(x^2+y^2)` | ~100 mm |
-| pair mass, `parameters[10]` | ~9.6 GeV |
-| `parameters[8]` | -1 |
-| `chi2` | >= 0, `ndf` = 1 |
 
 ---
 
