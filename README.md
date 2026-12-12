@@ -22,8 +22,8 @@ patched by `bootstrap.sh`:
 On lxplus,
 
 ```bash
-git clone https://github.com/amzees/CLD-DV.git
-cd CLD-DV
+git clone https://github.com/amzees/CLD-DV-tracker.git
+cd CLD-DV-tracker
 ./bootstrap.sh          # clone the four repos at pinned commits, apply patches, verify
 source env.sh           # source pinned Key4hep stack (stable 2026-04-08), CLD_o2_v07 geometry, and the path structure for this prokect
 ./build.sh              # build the event generator and vertexer
