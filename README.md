@@ -1,4 +1,4 @@
-# FCC-ee displaced-vertex pipeline (CLD)
+# FCC-ee displaced-vertex pipeline for LLP decays in the CLD tracker
 
 Generation, full simulation, conformal tracking and vertex finding for
 displaced particle gun dimuon decays in CLD, scanned over decay radius, with efficiency,
@@ -12,7 +12,7 @@ patched by `bootstrap.sh`:
 |---|---|
 | [DisplacedVertexTutorial-FCCee](https://github.com/sarahlouisewilliams/DisplacedVertexTutorial-FCCee) | generator, full-sim, and reco drivers (Sarah Williams) |
 | [DisplacedVertexing](https://github.com/mahmoudali2/DisplacedVertexing) | `HelixPairVertexFinder` (Mahmoud Althakeel) |
-| [CLDConfig](https://github.com/key4hep/CLDConfig) | CLD reconstruction, including Conformal Tracking |
+| [CLDConfig](https://github.com/key4hep/CLDConfig) | CLD reconstruction, including Conformal Tracking, for CLD_o2_v07 |
 | [k4Reco](https://github.com/key4hep/k4Reco) | native reco components |
 
 ---
